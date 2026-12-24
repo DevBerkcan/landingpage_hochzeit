@@ -2,7 +2,8 @@
  * Anfragen von der Verkaufsseite annehmen und unter /anfragen/ verwalten.
  *   DATABASE_URL        Postgres, setzt Vercel beim Verbinden der Datenbank selbst. Die Tabellen legen sich selbst an.
  *   ANFRAGEN_PASSWORT   Zugang zu /anfragen/, mindestens 12 Zeichen
- *   SMTP_URL, ABSENDER  freiwillig: jede Anfrage zusätzlich per E-Mail an anbieter.email aus angaben.json
+ *   SMTP_SERVER, SMTP_PASSWORT  freiwillig: jede Anfrage zusätzlich per E-Mail an anbieter.email aus angaben.json.
+ *                       SMTP_SERVER ist Name oder Name:Port (sonst 465). Weicht das Postfach ab: SMTP_NUTZER
  */
 import pg from "pg";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -40,7 +41,17 @@ const text = (v, max) => typeof v === "string" ? [...v.replace(/[\0-\x08\x0b-\x1
 const zeile = (v, max) => text(v, max).replace(/\s+/g, " ");
 const mailadresse = v => /^[A-Za-z0-9_%+-]+(\.[A-Za-z0-9_%+-]+)*@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test(v) ? v : "";
 
-const annehmen = async (ein, ip) => {
+/* E-Mail von eurem Postfach an euch selbst */
+const sende = async (subject, text, replyTo) => {
+  const an = mailadresse(ANGABEN.anbieter.email), user = mailadresse(env.SMTP_NUTZER || an), [host, port = "465"] = (env.SMTP_SERVER || "").split(":");
+  if (!an || !user || !host || !env.SMTP_PASSWORT) fehler("Tragt in Vercel zuerst SMTP_SERVER und SMTP_PASSWORT ein und stoßt den Deploy neu an.");
+  const { createTransport } = await import("nodemailer");
+  await createTransport({ host, port: +port, secure: port === "465", requireTLS: true, auth: { user, pass: env.SMTP_PASSWORT }, connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 8000 })
+    .sendMail({ from: { name: ANGABEN.marke, address: user }, to: an, replyTo, subject, text });
+  return an;
+};
+
+const annehmen = async (ein, ip, wo) => {
   if (ein.website) return; // unsichtbares Feld, füllen nur Automaten aus
   const w = { vorname1: zeile(ein.vorname1, 60), vorname2: zeile(ein.vorname2, 60), email: zeile(ein.email, 200), telefon: zeile(ein.telefon, 40), feier: /^20\d\d-\d\d-\d\d$/.test(ein.feier) ? ein.feier : "",
     paket: Object.hasOwn(PAKETE, ein.paket) ? ein.paket : "", farbe: Object.hasOwn(FARBEN, ein.farbe) ? ein.farbe : "", domain: ein.domain === true, nachricht: text(ein.nachricht, 2000), quelle: zeile(ein.quelle, 120) };
@@ -49,13 +60,10 @@ const annehmen = async (ein, ip) => {
   if (ein.einverstanden !== true) fehler("Bitte bestätigt, dass ihr die Hinweise zum Datenschutz gelesen habt.");
   await bremse("anfrage", 6, ip);
   const s = Object.keys(w); await frage(`INSERT INTO verkauf_anfragen(${s.join(",")}) VALUES(${s.map((_, i) => `$${i + 1}`).join(",")})`, Object.values(w));
-  const an = mailadresse(ANGABEN.anbieter.email), von = mailadresse(env.ABSENDER || "");
-  if (!an || !von || !env.SMTP_URL) return;
-  try { // die Anfrage ist gespeichert, ein Fehler beim Versand darf sie nicht scheitern lassen
-    const { createTransport } = await import("nodemailer");
-    await createTransport({ url: env.SMTP_URL, connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 8000 }).sendMail({ from: { name: "Verkaufsseite", address: von }, replyTo: w.email, to: an, subject: `Neue Anfrage von ${w.vorname1} & ${w.vorname2}`,
-      text: [w.email, w.telefon, w.feier && `Hochzeit am ${w.feier.split("-").reverse().join(".")}`, PAKETE[w.paket], w.domain && "Wünscht eine eigene Webadresse", w.nachricht && `\n${w.nachricht}`].filter(Boolean).join("\n") });
-  } catch (e) { console.error("E-Mail:", e.message); }
+  // die Anfrage ist gespeichert, ein Fehler beim Versand darf sie nicht scheitern lassen
+  if (env.SMTP_PASSWORT) await sende(`Neue Anfrage von ${w.vorname1} & ${w.vorname2}`, [w.email, w.telefon, w.feier && `Hochzeit am ${w.feier.split("-").reverse().join(".")}`, w.paket && `Paket: ${PAKETE[w.paket]}`,
+    w.farbe && `Farbwelt: ${FARBEN[w.farbe][0]}`, w.domain && "Wünscht eine eigene Webadresse", w.quelle && `Kam über: ${w.quelle}`, w.nachricht && `\n${w.nachricht}`, `\nAntwortet direkt auf diese E-Mail. Alle Anfragen: ${wo}/anfragen/`].filter(Boolean).join("\n"), w.email)
+    .catch(e => console.error("E-Mail:", e.message));
 };
 
 /* ---------- Zugang für euch ---------- */
@@ -74,7 +82,7 @@ async function bearbeite(anfrage) {
     if (!(anfrage.headers.get("content-type") || "").startsWith("application/json")) fehler("JSON erwartet", 415); // fremde Formulare können das nicht senden (CSRF)
     const roh = await anfrage.text(); if (roh.length > 20000) fehler("Zu viele Daten", 413);
     try { ein = JSON.parse(roh); } catch { ein = null; } if (!ein || typeof ein !== "object") fehler("Ungültige Daten");
-    if (!a) { await annehmen(ein, ip); return json({ ok: true }); }
+    if (!a) { await annehmen(ein, ip, new URL(anfrage.url, "http://x").origin); return json({ ok: true }); }
     if (a === "login") {
       const p = passwort(); await bremse("login", 8, ip); if (!gleich(p, String(ein.passwort ?? ""))) fehler("Das Passwort stimmt nicht.", 401);
       const bis = Date.now() + 7 * TAG; return json({ ok: true }, 200, keks(anfrage, `${bis}.${stempel(bis)}`, 7 * TAG / 1000));
@@ -83,6 +91,11 @@ async function bearbeite(anfrage) {
   }
   if (!drin(anfrage)) fehler("Bitte anmelden.", 401);
   if (a === "liste" && !post) return json({ anfragen: await frage("SELECT * FROM verkauf_anfragen ORDER BY erledigt, id DESC LIMIT 500") });
+  if (a === "mailtest" && post) {
+    await bremse("mailtest", 10, ip);
+    try { return json({ an: await sende("Test: Benachrichtigung funktioniert", "Ab jetzt bekommt ihr jede neue Anfrage auch per E-Mail.") }); }
+    catch (e) { if (e instanceof Fehler) throw e; console.error("E-Mail:", e.message); fehler(e.code === "EAUTH" ? "Der Mailserver lehnt das Passwort ab. Bitte prüft SMTP_PASSWORT in Vercel." : `Der Mailserver antwortet nicht wie erwartet (${e.code || "unbekannt"}).`, 502); }
+  }
   const id = Number.isSafeInteger(ein.id) && ein.id < 2147483648 ? ein.id : 0;
   if (a === "erledigt" && post) { await frage("UPDATE verkauf_anfragen SET erledigt=$1 WHERE id=$2", [ein.an === true, id]); return json({ ok: true }); }
   if (a === "loeschen" && post) { await frage("DELETE FROM verkauf_anfragen WHERE id=$1", [id]); return json({ ok: true }); }

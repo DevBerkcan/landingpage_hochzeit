@@ -17,7 +17,7 @@ Eigenständiges Vercel-Projekt. Die Einladung selbst, das Studio und der Betreib
 3. Unter „Settings → Environment Variables“ `ANFRAGEN_PASSWORT` anlegen (mindestens 12 Zeichen, nie ins Repo schreiben) und neu deployen.
 4. Name, Preise und Impressum stehen in `angaben.json`. Fehlen dort Name, Anschrift oder E-Mail, bleibt die Seite für Google gesperrt. Mit Telefonnummer erscheint der WhatsApp-Knopf.
 
-Freiwillig: `SMTP_URL` (`smtps://NUTZER:PASSWORT@SERVER:465`) und `ABSENDER`, dann kommt jede Anfrage auch per E-Mail an die Adresse des Anbieters.
+**E-Mail bei neuen Anfragen:** `SMTP_SERVER` (zum Beispiel `mxe938.netcup.net`) und `SMTP_PASSWORT` des Postfachs in Vercel eintragen, dann neu deployen. Gesendet wird von und an die E-Mail-Adresse aus `angaben.json`. Prüfen könnt ihr das unter `/anfragen/` mit „Test-E-Mail senden“.
 
 ## Werbung
 Links mit `?utm_source=google&utm_campaign=name` versehen. Die Herkunft steht dann bei der Anfrage. Es gibt keine Cookies und keine Analysedienste. Wer Google Ads oder Analytics einbaut, braucht vorher eine Einwilligung der Besucher.
