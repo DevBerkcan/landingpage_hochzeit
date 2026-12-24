@@ -76,7 +76,7 @@ const insCrm = async w => {
   const d = await suite("customers", {
     // beide Namen als Vorname und keine Firma: sonst hielte GentleSuite zwei Paare mit gleichen Vornamen für dieselbe Firma
     firstName: `${w.vorname1} & ${w.vorname2}`.slice(0, 100).toWellFormed(), email: w.email, phone: w.telefon || null,
-    inquirySubject: `${art}${w.feier ? `, Feier am ${datum(w.feier)}` : ""} · über ${w.quelle || "Website"}`,
+    inquirySubject: `${art}${w.feier ? `, Feier am ${datum(w.feier)}` : ""}`,
     sourceNote: [`${ANGABEN.marke}: ${art}`, w.feier && `Hochzeit am ${datum(w.feier)}`, w.farbe && `Farbwelt: ${FARBEN[w.farbe][0]}`, w.domain && "Wünscht eine eigene Webadresse",
       `Kam über: ${w.quelle || "Website, ohne Kampagnen-Link"}`, w.nachricht && `Nachricht: ${w.nachricht}`].filter(Boolean).join("\n").slice(0, 950).toWellFormed(),
     expectedRevenue: ANGABEN.preise[w.paket] ?? null, channel: w.quelle || "Website",
