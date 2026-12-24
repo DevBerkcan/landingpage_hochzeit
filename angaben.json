@@ -1,6 +1,7 @@
 {
   "marke": "Gentle Weddings",
   "preise": { "selbst": 200, "rundum": 400, "eigen": 900 },
+  "anzahlungProzent": 30,
   "anbieter": {
     "firma": "Gentle Group Studios",
     "firmaseite": "https://www.gentlegroup.de/",

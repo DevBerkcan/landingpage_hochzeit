@@ -26,8 +26,8 @@
 <div class="zwei" id="alles" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))">
 <form id="form"><fieldset class="auswahl" id="paket"><legend>Euer Paket</legend>
   <label><input type="radio" name="paket" value="selbst"><span><b>Selbst gestaltet</b><em data-preis="selbst">200 €</em><small>Ihr gestaltet im Studio und bezahlt erst zum Verschicken.</small></span></label>
-  <label><input type="radio" name="paket" value="rundum"><span><b>Für euch eingerichtet</b><em data-preis="rundum">400 €</em><small>Ihr schickt Texte und Fotos, wir richten alles ein.</small></span></label>
-  <label><input type="radio" name="paket" value="eigen"><span><b>Ganz eigen</b><em>ab <i data-preis="eigen" style="font-style:normal">900 €</i></em><small>Ein eigener Entwurf nach euren Wünschen, mit Angebot.</small></span></label></fieldset>
+  <label><input type="radio" name="paket" value="rundum"><span><b>Für euch eingerichtet</b><em data-preis="rundum">400 €</em><small>Ihr schickt Texte und Fotos, wir richten alles ein. <i data-anzahlung="rundum" style="font-style:normal">120 €</i> Anzahlung, der Rest nach eurer Freigabe.</small></span></label>
+  <label><input type="radio" name="paket" value="eigen"><span><b>Ganz eigen</b><em>ab <i data-preis="eigen" style="font-style:normal">900 €</i></em><small>Ein eigener Entwurf nach euren Wünschen, mit Angebot. <i data-prozent style="font-style:normal">30</i> % Anzahlung, der Rest nach eurer Freigabe.</small></span></label></fieldset>
   <label class="haken" id="domainL"><input type="checkbox" id="domain"><span>Wir möchten eine eigene Webadresse. Den Preis nennt ihr uns vorher.</span></label>
   <h3 style="margin-top:36px">Ihr beide</h3>
   <div class="felder"><div><label for="v1">Vorname 1</label><input id="v1" data-s="v1" maxlength="30" autocomplete="given-name" required></div><div><label for="v2">Vorname 2</label><input id="v2" data-s="v2" maxlength="30" autocomplete="off" required></div>
@@ -50,11 +50,11 @@
 <script src="../start.js"></script>
 <script>
 {
-  const { $, Q, S, QUELLE, PREISE, api, umschlag, datum, euro, melde, hoerer, farbwahl, formular } = VERKAUF;
+  const { $, Q, S, QUELLE, PREISE, anzahlung, api, umschlag, datum, euro, melde, hoerer, farbwahl, formular } = VERKAUF;
   const NAME = { selbst: "Selbst gestaltet", rundum: "Für euch eingerichtet", eigen: "Ganz eigen" }, WEITER = {
     selbst: "Wir legen eure Einladung an und schicken euch den Zugang zum Studio. Ihr gestaltet kostenlos und bezahlt erst, wenn ihr sie verschicken wollt.",
-    rundum: "Wir melden uns und sagen euch, welche Texte und Fotos wir brauchen. Bezahlt wird, wenn ihr das Ergebnis gesehen habt und es verschicken wollt.",
-    eigen: "Wir melden uns für ein erstes Gespräch. Danach bekommt ihr ein Angebot, und ihr entscheidet in Ruhe." };
+    rundum: `Ihr bekommt per E-Mail unser Angebot und eine Liste, welche Texte und Fotos wir brauchen. Nehmt ihr es an, fangen wir nach eurer Anzahlung von ${anzahlung("rundum")} an. Den Rest bezahlt ihr, wenn ihr das Ergebnis gesehen habt und es freigebt.`,
+    eigen: "Wir melden uns für ein erstes Gespräch. Danach bekommt ihr ein Angebot, und ihr entscheidet in Ruhe. Nach der Anzahlung fangen wir an, den Rest bezahlt ihr nach eurer Freigabe." };
   const paket = () => document.querySelector("[name=paket]:checked").value;
   (document.querySelector(`[name=paket][value="${CSS.escape(Q.get("paket") || "")}"]`) || document.querySelector("[name=paket]")).checked = true;
   const zeige = umschlag($("couvert"));

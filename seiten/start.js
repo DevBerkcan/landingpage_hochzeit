@@ -64,6 +64,9 @@ document.querySelectorAll("[data-s]").forEach(e => {
 document.querySelectorAll(".menue a").forEach(a => a.addEventListener("click", () => a.closest("details").open = false));
 
 /* ---------- Preise, Name und Anbieter aus angaben.json ---------- */
+const anzahlung = p => euro(Math.round(PREISE[p] * A.anzahlungProzent / 100));
+document.querySelectorAll("[data-anzahlung]").forEach(e => e.textContent = anzahlung(e.dataset.anzahlung));
+document.querySelectorAll("[data-prozent]").forEach(e => e.textContent = A.anzahlungProzent);
 document.querySelectorAll("[data-preis]").forEach(e => e.textContent = euro(PREISE[e.dataset.preis]));
 {
   const n = A.anbieter, tel = (n.telefon || "").replace(/[^\d+]/g, "").replace(/^(\+|00)/, "").replace(/^0/, "49");
@@ -75,5 +78,5 @@ const formular = (f, tu) => f.onsubmit = async e => {
   try { await tu(); } catch (y) { x.textContent = y.message; } b.disabled = false;
 };
 thema(S.farbe); addEventListener("DOMContentLoaded", melde);
-window.VERKAUF = { $, Q, S, QUELLE, FARBEN, PREISE, START, datum, euro, api, umschlag, thema, melde, hoerer, farbwahl, formular };
+window.VERKAUF = { $, Q, S, QUELLE, FARBEN, PREISE, anzahlung, START, datum, euro, api, umschlag, thema, melde, hoerer, farbwahl, formular };
 }
