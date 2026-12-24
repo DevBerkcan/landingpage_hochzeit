@@ -35,13 +35,13 @@ section{padding:clamp(60px,8vw,112px) 0;position:relative}
 /* Kopfzeile */
 .kopf{position:sticky;top:0;z-index:5;background:var(--papier)}
 .kopf .wrap{display:flex;align-items:center;gap:8px 28px;min-height:68px}
-.marke{font:30px/1.1 var(--script);color:var(--dunkel);text-decoration:none;margin-right:auto;white-space:nowrap;padding:8px 0}
+.marke{font:30px/1.1 var(--script);color:var(--dunkel);text-decoration:none;margin-right:auto;white-space:nowrap;padding:8px 0}.marke small{font:600 12px/1 Mulish,sans-serif;letter-spacing:.04em;margin-left:4px}
 .kopf nav{display:flex;gap:26px}.kopf nav a{font-size:16px;text-decoration:none;padding:12px 0}.kopf nav a:hover{text-decoration:underline}
 .kopf .btn{padding:10px 20px}
 .menue{display:none}
-@media(max-width:940px){.kopf nav{display:none}.menue{display:block;position:relative}.menue summary{list-style:none;min-height:44px;display:grid;place-items:center;font-weight:700;cursor:pointer}.menue summary::-webkit-details-marker{display:none}
+@media(max-width:1040px){.kopf nav{display:none}.menue{display:block;position:relative}.menue summary{list-style:none;min-height:44px;display:grid;place-items:center;font-weight:700;cursor:pointer}.menue summary::-webkit-details-marker{display:none}
 .menue div{position:absolute;right:0;top:100%;background:var(--papier);box-shadow:0 14px 30px -10px #3c3e1f66;border-radius:12px;padding:10px 22px;width:230px}.menue div a{display:block;padding:12px 0;text-decoration:none}}
-@media(max-width:480px){.marke{font-size:25px}.kopf .wrap{gap:14px}.kopf .btn{padding:10px 15px;font-size:15px}}
+@media(max-width:480px){.marke{font-size:25px}.kopf .marke small{display:block;margin:2px 0 0 2px;font-size:11px}.kopf .marke{padding:4px 0}.kopf .wrap{gap:14px}.kopf .btn{padding:10px 15px;font-size:15px}}
 
 /* Umschlag, Aufbau wie in der Einladung */
 .umschlag{position:relative;width:min(100%,520px);aspect-ratio:560/380;border:0;padding:0;background:none;cursor:pointer;color:inherit;perspective:1400px;transition:transform 1s .5s;display:block;margin:auto}
@@ -145,3 +145,4 @@ label{display:block;font-weight:700;margin:16px 0 5px}.frei{font-weight:400}
 .danach .tasten{justify-content:center;margin-top:16px}
 .linkfeld{user-select:all;overflow-wrap:anywhere;background:var(--hell);border-radius:8px;padding:12px;margin-top:14px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important}}
+@media(max-width:360px){.held h1{font-size:29px}}

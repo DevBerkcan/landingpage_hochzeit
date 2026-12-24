@@ -64,7 +64,7 @@ document.querySelectorAll("[data-s]").forEach(e => {
 document.querySelectorAll(".menue a").forEach(a => a.addEventListener("click", () => a.closest("details").open = false));
 
 /* ---------- Preise, Name und Anbieter aus angaben.json ---------- */
-document.querySelectorAll("[data-marke]").forEach(e => e.textContent = A.marke);
+document.querySelectorAll("[data-marke]").forEach(e => { e.textContent = A.marke + " "; if (A.zusatz) e.append(Object.assign(document.createElement("small"), { textContent: A.zusatz })); });
 document.querySelectorAll("[data-preis]").forEach(e => e.textContent = euro(PREISE[e.dataset.preis]));
 {
   const n = A.anbieter, tel = (n.telefon || "").replace(/[^\d+]/g, "").replace(/^(\+|00)/, "").replace(/^0/, "49");
