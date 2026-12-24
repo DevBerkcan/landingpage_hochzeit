@@ -79,6 +79,7 @@ const insCrm = async w => {
     inquirySubject: `${art}${w.feier ? `, Feier am ${datum(w.feier)}` : ""} · über ${w.quelle || "Website"}`,
     sourceNote: [`${ANGABEN.marke}: ${art}`, w.feier && `Hochzeit am ${datum(w.feier)}`, w.farbe && `Farbwelt: ${FARBEN[w.farbe][0]}`, w.domain && "Wünscht eine eigene Webadresse",
       `Kam über: ${w.quelle || "Website, ohne Kampagnen-Link"}`, w.nachricht && `Nachricht: ${w.nachricht}`].filter(Boolean).join("\n").slice(0, 950).toWellFormed(),
+    expectedRevenue: ANGABEN.preise[w.paket] ?? null, channel: w.quelle || "Website",
     externalId: `gentle-weddings-${w.id}-${new Date(w.angelegt).getTime()}` });
   const crm = /^https:\/\//.test(d.crmUrl) ? d.crmUrl : "ja";
   await frage("UPDATE verkauf_anfragen SET crm=$1 WHERE id=$2", [crm, w.id]); return crm;
