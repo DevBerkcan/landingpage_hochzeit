@@ -12,7 +12,7 @@ writeFileSync("dist/angaben.js", `window.ANGABEN=${JSON.stringify(A).replace(/</
 const basis = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
 const fertig = ["name", "strasse", "ort", "email"].every(k => A.anbieter[k]);
 for (const d of ["", "buchen/", "save-the-date/", "save-the-date/karte/"]) {
-  let s = lies(`dist/${d}index.html`).replaceAll("%BASIS%", basis);
+  let s = lies(`dist/${d}index.html`).replaceAll("%BASIS%", basis).replaceAll("%MARKE%", () => A.marke.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"));
   if (fertig && !d.includes("karte")) s = s.replace('<meta name="robots" content="noindex">\n', "");
   writeFileSync(`dist/${d}index.html`, s);
 }
