@@ -1,0 +1,31 @@
+# Verkaufsseite für die digitale Hochzeitseinladung
+
+Eigenständiges Vercel-Projekt. Die Einladung selbst, das Studio und der Betreiber-Bereich liegen im Repo `hochzeit`.
+
+| Adresse | Inhalt |
+|---|---|
+| `/` | Verkaufsseite mit Umschlag zum Ausprobieren, Beispielen, Paketfinder, Fragen und Kontakt |
+| `/buchen/?paket=selbst` | Buchungsanfrage (`selbst`, `rundum`, `eigen`), ohne Zahlung |
+| `/save-the-date/` | kostenloses Save the Date. Die Angaben stecken nur im Link hinter `#` |
+| `/beispiel/blau/?v1=Lena&v2=Tom&am=2027-07-10` | Muster-Einladung in jeder Farbwelt, mit eigenen Namen |
+| `/beispiel/verwaltung/` | Gästeverwaltung mit erfundenen Gästen |
+| `/anfragen/` | euer Postfach für Anfragen, mit Passwort |
+
+## Einrichten
+1. Auf vercel.com „Add New → Project“ wählen, dieses Repo importieren, „Deploy“ klicken.
+2. Unter „Storage“ eine Datenbank „Neon (Postgres)“ in Frankfurt anlegen und verbinden. `DATABASE_URL` setzt Vercel selbst, die Tabellen legen sich selbst an.
+3. Unter „Settings → Environment Variables“ `ANFRAGEN_PASSWORT` anlegen (mindestens 12 Zeichen, nie ins Repo schreiben) und neu deployen.
+4. In `angaben.json` Name, Preise und Anbieter eintragen. Solange Name, Anschrift oder E-Mail fehlen, bleibt die Seite für Google gesperrt. Mit Telefonnummer erscheint der WhatsApp-Knopf.
+
+Freiwillig: `SMTP_URL` (`smtps://NUTZER:PASSWORT@SERVER:465`) und `ABSENDER`, dann kommt jede Anfrage auch per E-Mail an die Adresse des Anbieters.
+
+## Werbung
+Links mit `?utm_source=google&utm_campaign=name` versehen. Die Herkunft steht dann bei der Anfrage. Es gibt keine Cookies und keine Analysedienste. Wer Google Ads oder Analytics einbaut, braucht vorher eine Einwilligung der Besucher.
+
+## Aufbau
+- `seiten/` Verkaufsseiten, `start.css` und `start.js` gelten für alle. Die Preise im HTML sind nur Ersatz, es zählt `angaben.json`
+- `vorlage/` Kopie der Einladung aus dem Repo `hochzeit` für die Muster. Ändert sich dort das Design, die Dateien hierher kopieren, ebenso `lib/farben.mjs`
+- `api/anfrage.mjs` nimmt Anfragen an, `bauen.mjs` erzeugt `dist/` mit allen Farbwelten
+- Musik: Pachelbel, Kanon in D (gemeinfrei), eigenes Arrangement mit der Klangbibliothek FluidR3 (MIT-Lizenz)
+
+Der Datenschutztext ist eine Vorlage und keine Rechtsberatung.

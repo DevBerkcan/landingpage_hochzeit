@@ -1,0 +1,6 @@
+{
+  "marke": "Unsere Einladung",
+  "preise": { "selbst": 200, "rundum": 400, "eigen": 900 },
+  "anbieter": { "name": "", "strasse": "", "ort": "", "email": "", "telefon": "" },
+  "betreiber": "https://hochzeit-snowy.vercel.app/betreiber/"
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einladung anfangen</title>
+<meta name="description" content="Paket wählen und loslegen. Es wird noch nichts bezahlt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f8f3">
+<meta property="og:title" content="Einladung anfangen">
+<meta property="og:description" content="Paket wählen und loslegen. Es wird noch nichts bezahlt.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="farben/olive/vorschau.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../start.css">
+</head>
+<body>
+<a class="springen" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf"><div class="wrap"><a class="marke" href="../" data-mit data-marke>Unsere Einladung</a><nav aria-label="Seite"><a href="../#beispiele" data-mit>Beispiele</a><a href="../#funktionen" data-mit>Funktionen</a><a href="../#ablauf" data-mit>So geht’s</a><a href="../#pakete" data-mit>Pakete</a><a href="../#wir" data-mit>Über uns</a><a href="../#fragen" data-mit>Fragen</a></nav>
+<details class="menue"><summary>Menü</summary><div><a href="../#beispiele" data-mit>Beispiele</a><a href="../#funktionen" data-mit>Funktionen</a><a href="../#ablauf" data-mit>So geht’s</a><a href="../#pakete" data-mit>Pakete</a><a href="../#wir" data-mit>Über uns</a><a href="../#fragen" data-mit>Fragen</a><a href="../save-the-date/" data-mit>Save the Date</a></div></details></div></header>
+<main id="inhalt" class="seite"><div class="wrap">
+<h1>Fangen wir an</h1><p class="lead" id="intro">Wählt euer Paket und sagt uns, wie wir euch erreichen. Bezahlt wird hier noch nichts.</p>
+<div class="zwei" id="alles" style="margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))">
+<form id="form"><fieldset class="auswahl" id="paket"><legend>Euer Paket</legend>
+  <label><input type="radio" name="paket" value="selbst"><span><b>Selbst gestaltet</b><em data-preis="selbst">200 €</em><small>Ihr gestaltet im Studio und bezahlt erst zum Verschicken.</small></span></label>
+  <label><input type="radio" name="paket" value="rundum"><span><b>Für euch eingerichtet</b><em data-preis="rundum">400 €</em><small>Ihr schickt Texte und Fotos, wir richten alles ein.</small></span></label>
+  <label><input type="radio" name="paket" value="eigen"><span><b>Ganz eigen</b><em>ab <i data-preis="eigen" style="font-style:normal">900 €</i></em><small>Ein eigener Entwurf nach euren Wünschen, mit Angebot.</small></span></label></fieldset>
+  <label class="haken" id="domainL"><input type="checkbox" id="domain"><span>Wir möchten eine eigene Webadresse. Den Preis nennt ihr uns vorher.</span></label>
+  <h3 style="margin-top:36px">Ihr beide</h3>
+  <div class="felder"><div><label for="v1">Vorname 1</label><input id="v1" data-s="v1" maxlength="30" autocomplete="given-name" required></div><div><label for="v2">Vorname 2</label><input id="v2" data-s="v2" maxlength="30" autocomplete="off" required></div>
+  <div class="ganz"><label for="am">Hochzeitsdatum <span class="frei">(falls es schon feststeht)</span></label><input id="am" type="date" data-s="am"></div></div>
+  <label for="mail">E-Mail</label><input id="mail" type="email" maxlength="200" autocomplete="email" required>
+  <label for="tel">WhatsApp <span class="frei">(freiwillig)</span></label><input id="tel" type="tel" maxlength="40" autocomplete="tel"><label for="text">Was sollten wir wissen? <span class="frei">(freiwillig)</span></label><textarea id="text" rows="4" maxlength="2000"></textarea>
+  <fieldset class="farben" id="farben"><legend>Farbwelt zum Start</legend></fieldset>
+  <label class="haken"><input type="checkbox" id="ok" required><span>Wir haben die <a href="#anbieter">Hinweise zum Datenschutz</a> gelesen</span></label><label class="fang" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label><p class="err" role="alert"></p><button class="btn" id="senden" style="width:100%;margin-top:22px">Anfrage senden</button></form>
+<aside class="summe fest"><button id="couvert" style="margin-bottom:26px"></button><h3>Eure Auswahl</h3><dl><dt id="sName"></dt><dd id="sPreis"></dd><dt id="sDomT" hidden>Eigene Webadresse</dt><dd id="sDomP" hidden>nach Absprache</dd><dt class="gesamt">Jetzt zu zahlen</dt><dd class="gesamt">0 €</dd></dl><p class="klein" id="danach" style="margin-top:16px"></p></aside></div>
+<div class="form" id="danke" tabindex="-1" hidden style="background:var(--hell);margin-top:36px"><h2>Danke, eure Anfrage ist da</h2><p class="lead" id="weiter"></p><p class="tasten"><a class="btn" href="/beispiel/" data-mit target="_blank">Einladung mit euren Namen öffnen</a><a class="btn line" href="../save-the-date/" data-mit>Save the Date verschicken</a></p></div>
+</div></main>
+<footer class="fuss" id="anbieter"><div class="wrap"><a class="marke" href="../" data-marke>Unsere Einladung</a>
+<ul><li><a href="../save-the-date/" data-mit>Kostenloses Save the Date</a></li><li><a href="../#pakete" data-mit>Pakete und Preise</a></li><li><a href="../#fragen" data-mit>Häufige Fragen</a></li><li><a href="../#kontakt" data-mit>Schreibt uns</a></li></ul>
+<h2>Anbieter</h2><p id="wer"></p>
+<h2>Datenschutz</h2>
+<p>Wenn ihr anfragt, speichern wir eure Angaben, um euch zu antworten und eure Einladung einzurichten. Kommt ihr über eine Anzeige, halten wir bei eurer Anfrage auch fest, welche es war. Eure Anfrage löschen wir, sobald ihr das möchtet oder wir sie nicht mehr brauchen.</p>
+<p>Die Seite läuft bei Vercel Inc. (USA), die Datenbank bei Neon. Beim Absenden zählt ein verschlüsselter Prüfwert eurer IP-Adresse höchstens eine Stunde lang als Schutz vor Missbrauch. Cookies, Werbe- und Analysedienste gibt es für euch hier nicht, deshalb auch kein Cookie-Fenster. Gebt ihr in den Vorschauen Namen ein und öffnet das Muster, stehen sie in dessen Adresse. Gespeichert werden sie nicht. WhatsApp und Google Kalender öffnen sich erst, wenn ihr darauf tippt.</p>
+<p>Ihr könnt jederzeit Auskunft, Berichtigung oder Löschung verlangen und euch bei einer Datenschutzbehörde beschweren.</p></div></footer>
+<script src="/angaben.js"></script>
+<script src="../start.js"></script>
+<script>
+{
+  const { $, Q, S, QUELLE, PREISE, api, umschlag, datum, euro, melde, hoerer, farbwahl, formular } = VERKAUF;
+  const NAME = { selbst: "Selbst gestaltet", rundum: "Für euch eingerichtet", eigen: "Ganz eigen" }, WEITER = {
+    selbst: "Wir legen eure Einladung an und schicken euch den Zugang zum Studio. Ihr gestaltet kostenlos und bezahlt erst, wenn ihr sie verschicken wollt.",
+    rundum: "Wir melden uns und sagen euch, welche Texte und Fotos wir brauchen. Bezahlt wird, wenn ihr das Ergebnis gesehen habt und es verschicken wollt.",
+    eigen: "Wir melden uns für ein erstes Gespräch. Danach bekommt ihr ein Angebot, und ihr entscheidet in Ruhe." };
+  const paket = () => document.querySelector("[name=paket]:checked").value;
+  (document.querySelector(`[name=paket][value="${CSS.escape(Q.get("paket") || "")}"]`) || document.querySelector("[name=paket]")).checked = true;
+  const zeige = umschlag($("couvert"));
+  const stand = () => {
+    const p = paket();
+    zeige("Wir heiraten", S.v1 || "Mia", S.v2 || "Jonas", S.am ? datum(S.am) : "Euer großer Tag");
+    $("sName").textContent = NAME[p]; $("sPreis").textContent = `${p === "eigen" ? "ab " : ""}${euro(PREISE[p])}`;
+    $("sDomT").hidden = $("sDomP").hidden = !$("domain").checked;
+    $("senden").textContent = { selbst: "Zugang zum Studio anfordern", rundum: "Unverbindlich anfragen", eigen: "Angebot anfragen" }[p];
+    $("danach").textContent = WEITER[p];
+  };
+  hoerer.push(stand); farbwahl($("farben")); $("paket").addEventListener("change", stand); $("domain").onchange = stand;
+  melde();
+  formular($("form"), async () => {
+    const d = { vorname1: $("v1").value, vorname2: $("v2").value, email: $("mail").value, feier: $("am").value, farbe: S.farbe, einverstanden: $("ok").checked, website: $("website").value };
+    await api("", { ...d, telefon: $("tel").value, paket: paket(), domain: $("domain").checked, nachricht: $("text").value, quelle: QUELLE });
+    $("weiter").textContent = WEITER[paket()]; $("alles").hidden = $("intro").hidden = true; $("danke").hidden = false; $("danke").focus();
+  });
+}
+</script>
+</body>
+</html>

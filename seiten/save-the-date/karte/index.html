@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Save the Date</title>
+<meta name="description" content="Wir heiraten! Öffnet den Umschlag und merkt euch den Termin.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f8f3">
+<meta property="og:title" content="Save the Date">
+<meta property="og:description" content="Wir heiraten! Öffnet den Umschlag und merkt euch den Termin.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="%BASIS%/farben/olive/vorschau.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/symbol.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../start.css">
+</head>
+<body style="background:var(--hell)">
+<main class="karteS" id="buehne"><img class="ecke" data-farbe="ecke.svg" src="../../bilder/ecke.svg" alt="" width="400" height="400"><img class="ecke zwei" data-farbe="ecke.svg" src="../../bilder/ecke.svg" alt="" width="400" height="400">
+<p class="tipp" id="tipp">Tippt auf das Siegel</p><button id="couvert"></button>
+<div class="danach"><p id="satz"></p><p class="tasten"><a class="btn" id="ics" download="save-the-date.ics">Im Kalender speichern</a><a class="btn line" id="gcal" target="_blank" rel="noopener">Google Kalender</a></p><p class="klein" style="margin-top:26px"><a href="../">Kostenlos ein eigenes Save the Date erstellen</a></p></div></main>
+<script src="/angaben.js"></script>
+<script src="../../start.js"></script>
+<script>
+{
+  const { $, FARBEN, umschlag, thema, datum } = VERKAUF, h = new URLSearchParams(location.hash.slice(1)), t = (k, n) => (h.get(k) || "").trim().slice(0, n);
+  const a = t("a", 30), b = t("b", 30), am = t("am", 10), ort = t("o", 60), satz = t("s", 90), ok = a && b && /^\d{4}-\d\d-\d\d$/.test(am) && !isNaN(new Date(am));
+  if (!ok) { $("tipp").textContent = "Dieser Link ist unvollständig. Bittet das Brautpaar, ihn noch einmal zu schicken."; $("couvert").hidden = true; }
+  else {
+    if (Object.hasOwn(FARBEN, t("f", 20))) thema(t("f", 20));
+    document.title = `Save the Date: ${a} & ${b}`; umschlag($("couvert"))("Save the Date", a, b, datum(am, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), ort); $("satz").textContent = satz || "Die Einladung folgt.";
+    $("couvert").addEventListener("auf", e => $("buehne").classList.toggle("offen", e.detail));
+    const d = am.replace(/-/g, ""), n = new Date(am + "T12:00:00Z"); n.setUTCDate(n.getUTCDate() + 1); const e = n.toISOString().slice(0, 10).replace(/-/g, ""), titel = `Hochzeit ${a} & ${b}`, x = s => s.replace(/[\\;,]/g, "\\$&").replace(/[\r\n]+/g, " ");
+    $("gcal").href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: titel, dates: `${d}/${e}`, location: ort });
+    $("ics").href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Save the Date//DE", "BEGIN:VEVENT", `UID:${d}-${encodeURIComponent(a + b)}@save-the-date`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${e}`, `SUMMARY:${x(titel)}`, ...(ort ? [`LOCATION:${x(ort)}`] : []), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], { type: "text/calendar" }));
+  }
+}
+</script>
+</body>
+</html>

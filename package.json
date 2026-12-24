@@ -1,0 +1,7 @@
+{
+  "name": "landingpage-hochzeit",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "dependencies": { "nodemailer": "^11.1.0", "pg": "^8.23.1" }
+}
