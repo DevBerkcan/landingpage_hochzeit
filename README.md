@@ -15,7 +15,7 @@ Eigenständiges Vercel-Projekt. Die Einladung selbst, das Studio und der Betreib
 1. Auf vercel.com „Add New → Project“ wählen, dieses Repo importieren, „Deploy“ klicken.
 2. Unter „Storage“ eine Datenbank „Neon (Postgres)“ in Frankfurt anlegen und verbinden. `DATABASE_URL` setzt Vercel selbst, die Tabellen legen sich selbst an.
 3. Unter „Settings → Environment Variables“ `ANFRAGEN_PASSWORT` anlegen (mindestens 12 Zeichen, nie ins Repo schreiben) und neu deployen.
-4. In `angaben.json` Name, Preise und Anbieter eintragen. Solange Name, Anschrift oder E-Mail fehlen, bleibt die Seite für Google gesperrt. Mit Telefonnummer erscheint der WhatsApp-Knopf.
+4. Name, Preise und Impressum stehen in `angaben.json`. Fehlen dort Name, Anschrift oder E-Mail, bleibt die Seite für Google gesperrt. Mit Telefonnummer erscheint der WhatsApp-Knopf.
 
 Freiwillig: `SMTP_URL` (`smtps://NUTZER:PASSWORT@SERVER:465`) und `ABSENDER`, dann kommt jede Anfrage auch per E-Mail an die Adresse des Anbieters.
 

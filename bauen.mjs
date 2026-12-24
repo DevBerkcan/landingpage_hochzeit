@@ -11,8 +11,12 @@ writeFileSync("dist/angaben.js", `window.ANGABEN=${JSON.stringify(A).replace(/</
 /* Vorschaubilder für WhatsApp brauchen eine volle Adresse. Google darf die Seiten erst zeigen, wenn der Anbieter eingetragen ist. */
 const basis = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
 const fertig = ["name", "strasse", "ort", "email"].every(k => A.anbieter[k]);
+const T = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), N = A.anbieter;
+const impressum = !fertig ? "<p>Die Angaben des Anbieters folgen.</p>" : (N.firma ? `<p>${T(A.marke)} ist ein Produkt von ${N.firmaseite ? `<a href="${T(N.firmaseite)}">${T(N.firma)}</a>` : T(N.firma)}.</p>` : "") +
+  `<p>${[N.name, N.strasse, N.ort, "Deutschland"].map(T).join("<br>")}</p><p>E-Mail: <a href="mailto:${T(N.email)}">${T(N.email)}</a>` +
+  (N.telefon ? `<br>Telefon: <a href="tel:${T(N.telefon.replace(/[^\d+]/g, ""))}">${T(N.telefon)}</a>` : "") + (N.ustid ? `<br>Umsatzsteuer-ID: ${T(N.ustid)}` : "") + "</p>";
 for (const d of ["", "buchen/", "save-the-date/", "save-the-date/karte/"]) {
-  let s = lies(`dist/${d}index.html`).replaceAll("%BASIS%", basis).replaceAll("%MARKE%", () => A.marke.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"));
+  let s = lies(`dist/${d}index.html`).replaceAll("%BASIS%", basis).replaceAll("%MARKE%", () => T(A.marke)).replaceAll("%IMPRESSUM%", () => impressum);
   if (fertig && !d.includes("karte")) s = s.replace('<meta name="robots" content="noindex">\n', "");
   writeFileSync(`dist/${d}index.html`, s);
 }

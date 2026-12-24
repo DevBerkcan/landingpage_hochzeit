@@ -67,7 +67,6 @@ document.querySelectorAll(".menue a").forEach(a => a.addEventListener("click", (
 document.querySelectorAll("[data-preis]").forEach(e => e.textContent = euro(PREISE[e.dataset.preis]));
 {
   const n = A.anbieter, tel = (n.telefon || "").replace(/[^\d+]/g, "").replace(/^(\+|00)/, "").replace(/^0/, "49");
-  if ($("wer")) $("wer").textContent = [n.name, n.strasse, n.ort, n.email, n.telefon].filter(Boolean).join(", ") || "Die Angaben des Anbieters folgen.";
   if ($("chat") && tel.length > 6) { $("chat").href = `https://wa.me/${tel}?text=${encodeURIComponent("Hallo, wir interessieren uns für eine digitale Hochzeitseinladung.")}`; $("chat").hidden = false; }
 }
 /* Formular absenden, Fehler darunter zeigen */

@@ -1,6 +1,15 @@
 {
   "marke": "Gentle Weddings",
   "preise": { "selbst": 200, "rundum": 400, "eigen": 900 },
-  "anbieter": { "name": "", "strasse": "", "ort": "", "email": "", "telefon": "" },
+  "anbieter": {
+    "firma": "Gentle Group Studios",
+    "firmaseite": "https://www.gentlegroup.de/",
+    "name": "Berk-Can Atesoglu",
+    "strasse": "Girardetstraße 17",
+    "ort": "42109 Wuppertal",
+    "email": "office@gentlegroup.de",
+    "telefon": "+49 175 4701892",
+    "ustid": "DE346263022"
+  },
   "betreiber": "https://hochzeit-snowy.vercel.app/betreiber/"
 }

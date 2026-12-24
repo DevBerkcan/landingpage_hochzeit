@@ -127,7 +127,7 @@ label{display:block;font-weight:700;margin:16px 0 5px}.frei{font-weight:400}
 .fragen summary::after{content:"";position:absolute;right:8px;top:24px;width:10px;height:10px;border:solid var(--akzent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}.fragen [open] summary::after{transform:translateY(5px) rotate(-135deg)}
 .fragen details p{padding:0 44px 22px 0;max-width:42em}
 
-.fuss{background:var(--dunkel);color:#edeee2;padding:56px 0 48px;font-size:16px}.fuss .marke{color:inherit}.fuss h2{font-size:26px;margin:34px 0 10px}.fuss p{max-width:48em;margin-top:10px}
+.fuss{background:var(--dunkel);color:#edeee2;padding:56px 0 110px;font-size:16px}.fuss .marke{color:inherit}.fuss h2{font-size:26px;margin:34px 0 10px}.fuss p{max-width:48em;margin-top:10px}
 .fuss ul{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:18px}.fuss li a{display:inline-block;padding:10px 0}.fuss :focus-visible{outline-color:#fff}
 #chat{position:fixed;right:16px;bottom:16px;z-index:4;box-shadow:0 6px 18px #262b1455}
 
