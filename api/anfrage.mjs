@@ -4,8 +4,10 @@
  *   ANFRAGEN_PASSWORT   Zugang zu /anfragen/, mindestens 12 Zeichen
  *   SMTP_SERVER, SMTP_PASSWORT  freiwillig: jede Anfrage zusätzlich per E-Mail an anbieter.email aus angaben.json.
  *                       SMTP_SERVER ist Name oder Name:Port (sonst 465). Weicht das Postfach ab: SMTP_NUTZER
+ *   GENTLESUITE_API_KEY freiwillig: jede Anfrage zusätzlich als Kunde und Verkaufschance in GentleSuite anlegen (Schlüssel gsk_…)
  */
 import pg from "pg";
+import { waitUntil } from "@vercel/functions";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { FARBEN } from "../lib/farben.mjs";
@@ -24,6 +26,7 @@ const frage = async (sql, p = []) => {
   bereit ??= pool.query(`BEGIN; SELECT pg_advisory_xact_lock(714202);
     CREATE TABLE IF NOT EXISTS verkauf_anfragen(id SERIAL PRIMARY KEY, vorname1 TEXT NOT NULL, vorname2 TEXT NOT NULL, email TEXT NOT NULL, telefon TEXT NOT NULL, feier TEXT NOT NULL,
       paket TEXT NOT NULL, farbe TEXT NOT NULL, domain BOOLEAN NOT NULL, nachricht TEXT NOT NULL, quelle TEXT NOT NULL, erledigt BOOLEAN NOT NULL DEFAULT false, angelegt TIMESTAMPTZ NOT NULL DEFAULT now());
+    ALTER TABLE verkauf_anfragen ADD COLUMN IF NOT EXISTS crm TEXT NOT NULL DEFAULT '';
     CREATE TABLE IF NOT EXISTS verkauf_versuche(art TEXT NOT NULL, wer TEXT NOT NULL, zeit TIMESTAMPTZ NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS verkauf_salz(id INTEGER PRIMARY KEY, salz TEXT NOT NULL);
     INSERT INTO verkauf_salz VALUES(1,'${randomBytes(16).toString("hex")}') ON CONFLICT DO NOTHING; COMMIT`).catch(e => { bereit = null; throw e; });
@@ -51,6 +54,36 @@ const sende = async (subject, text, replyTo) => {
   return an;
 };
 
+/* GentleSuite: Schnittstelle „hub“, beschrieben im Repo Gentle.Suite unter docs/gentlehub-integration.md */
+const suite = async (pfad, daten) => {
+  const key = (env.GENTLESUITE_API_KEY || "").trim();
+  if (!key) fehler("Tragt in Vercel zuerst GENTLESUITE_API_KEY ein und stoßt den Deploy neu an.");
+  let r, d;
+  try {
+    // der Server darf nach einer Pause lange zum Aufwachen brauchen
+    r = await fetch(`${env.GENTLESUITE_URL || "https://gentlesuite.runasp.net"}/api/integrations/hub/v1/${pfad}`, { method: daten ? "POST" : "GET", redirect: "error", signal: AbortSignal.timeout(25000),
+      headers: { "X-Api-Key": key, ...(daten ? { "Content-Type": "application/json" } : {}) }, body: daten && JSON.stringify(daten) });
+    d = await r.json().catch(() => null);
+  } catch (e) { console.error("GentleSuite:", e.name, e.cause?.code || ""); fehler("GentleSuite antwortet gerade nicht. Bitte versucht es gleich noch einmal.", 502); }
+  if (r.status === 401) fehler("GentleSuite lehnt den Schlüssel ab. Bitte prüft GENTLESUITE_API_KEY in Vercel.", 502);
+  if (!r.ok || !d) { console.error("GentleSuite: Status", r.status); fehler(`GentleSuite hat die Anfrage nicht angenommen (Status ${r.status}).`, 502); }
+  return d;
+};
+const datum = d => d.split("-").reverse().join(".");
+/* Dieselbe Anfrage darf mehrfach geschickt werden: die externalId verhindert Dubletten. */
+const insCrm = async w => {
+  const art = `Hochzeitseinladung${w.paket ? ` „${PAKETE[w.paket]}“` : ""}`;
+  const d = await suite("customers", {
+    // beide Namen als Vorname und keine Firma: sonst hielte GentleSuite zwei Paare mit gleichen Vornamen für dieselbe Firma
+    firstName: `${w.vorname1} & ${w.vorname2}`.slice(0, 100).toWellFormed(), email: w.email, phone: w.telefon || null,
+    inquirySubject: `${art}${w.feier ? `, Feier am ${datum(w.feier)}` : ""}`,
+    sourceNote: [`${ANGABEN.marke}: ${art}`, w.feier && `Hochzeit am ${datum(w.feier)}`, w.farbe && `Farbwelt: ${FARBEN[w.farbe][0]}`, w.domain && "Wünscht eine eigene Webadresse",
+      w.quelle && `Kam über: ${w.quelle}`, w.nachricht && `Nachricht: ${w.nachricht}`].filter(Boolean).join("\n").slice(0, 950).toWellFormed(),
+    externalId: `gentle-weddings-${w.id}-${new Date(w.angelegt).getTime()}` });
+  const crm = /^https:\/\//.test(d.crmUrl) ? d.crmUrl : "ja";
+  await frage("UPDATE verkauf_anfragen SET crm=$1 WHERE id=$2", [crm, w.id]); return crm;
+};
+
 const annehmen = async (ein, ip, wo) => {
   if (ein.website) return; // unsichtbares Feld, füllen nur Automaten aus
   const w = { vorname1: zeile(ein.vorname1, 60), vorname2: zeile(ein.vorname2, 60), email: zeile(ein.email, 200), telefon: zeile(ein.telefon, 40), feier: /^20\d\d-\d\d-\d\d$/.test(ein.feier) ? ein.feier : "",
@@ -59,11 +92,12 @@ const annehmen = async (ein, ip, wo) => {
   if (!mailadresse(w.email)) fehler("Bitte prüft eure E-Mail-Adresse.");
   if (ein.einverstanden !== true) fehler("Bitte bestätigt, dass ihr die Hinweise zum Datenschutz gelesen habt.");
   await bremse("anfrage", 6, ip);
-  const s = Object.keys(w); await frage(`INSERT INTO verkauf_anfragen(${s.join(",")}) VALUES(${s.map((_, i) => `$${i + 1}`).join(",")})`, Object.values(w));
-  // die Anfrage ist gespeichert, ein Fehler beim Versand darf sie nicht scheitern lassen
-  if (env.SMTP_PASSWORT) await sende(`Neue Anfrage von ${w.vorname1} & ${w.vorname2}`, [w.email, w.telefon, w.feier && `Hochzeit am ${w.feier.split("-").reverse().join(".")}`, w.paket && `Paket: ${PAKETE[w.paket]}`,
+  const s = Object.keys(w), [neu] = await frage(`INSERT INTO verkauf_anfragen(${s.join(",")}) VALUES(${s.map((_, i) => `$${i + 1}`).join(",")}) RETURNING id,angelegt`, Object.values(w));
+  // die Anfrage ist gespeichert: E-Mail und GentleSuite laufen nach der Antwort weiter und dürfen sie nicht scheitern lassen
+  if (env.GENTLESUITE_API_KEY) waitUntil(insCrm({ ...w, ...neu }).catch(e => console.error("GentleSuite:", e.message)));
+  if (env.SMTP_PASSWORT) waitUntil(sende(`Neue Anfrage von ${w.vorname1} & ${w.vorname2}`, [w.email, w.telefon, w.feier && `Hochzeit am ${datum(w.feier)}`, w.paket && `Paket: ${PAKETE[w.paket]}`,
     w.farbe && `Farbwelt: ${FARBEN[w.farbe][0]}`, w.domain && "Wünscht eine eigene Webadresse", w.quelle && `Kam über: ${w.quelle}`, w.nachricht && `\n${w.nachricht}`, `\nAntwortet direkt auf diese E-Mail. Alle Anfragen: ${wo}/anfragen/`].filter(Boolean).join("\n"), w.email)
-    .catch(e => console.error("E-Mail:", e.message));
+    .catch(e => console.error("E-Mail:", e.message)));
 };
 
 /* ---------- Zugang für euch ---------- */
@@ -90,13 +124,15 @@ async function bearbeite(anfrage) {
     if (a === "logout") return json({ ok: true }, 200, keks(anfrage, "", 0));
   }
   if (!drin(anfrage)) fehler("Bitte anmelden.", 401);
-  if (a === "liste" && !post) return json({ anfragen: await frage("SELECT * FROM verkauf_anfragen ORDER BY erledigt, id DESC LIMIT 500") });
+  if (a === "liste" && !post) return json({ anfragen: await frage("SELECT * FROM verkauf_anfragen ORDER BY erledigt, id DESC LIMIT 500"), suite: !!env.GENTLESUITE_API_KEY });
   if (a === "mailtest" && post) {
     await bremse("mailtest", 10, ip);
     try { return json({ an: await sende("Test: Benachrichtigung funktioniert", "Ab jetzt bekommt ihr jede neue Anfrage auch per E-Mail.") }); }
     catch (e) { if (e instanceof Fehler) throw e; console.error("E-Mail:", e.message); fehler(e.code === "EAUTH" ? "Der Mailserver lehnt das Passwort ab. Bitte prüft SMTP_PASSWORT in Vercel." : `Der Mailserver antwortet nicht wie erwartet (${e.code || "unbekannt"}).`, 502); }
   }
   const id = Number.isSafeInteger(ein.id) && ein.id < 2147483648 ? ein.id : 0;
+  if (a === "crm" && post) { const [w] = await frage("SELECT * FROM verkauf_anfragen WHERE id=$1", [id]); return w ? json({ crm: await insCrm(w) }) : fehler("Diese Anfrage gibt es nicht mehr.", 404); }
+  if (a === "crmtest" && post) { await suite("ping"); return json({ ok: true }); }
   if (a === "erledigt" && post) { await frage("UPDATE verkauf_anfragen SET erledigt=$1 WHERE id=$2", [ein.an === true, id]); return json({ ok: true }); }
   if (a === "loeschen" && post) { await frage("DELETE FROM verkauf_anfragen WHERE id=$1", [id]); return json({ ok: true }); }
   fehler("Unbekannte Aktion", 404);

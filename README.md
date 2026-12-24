@@ -19,6 +19,8 @@ Eigenständiges Vercel-Projekt. Die Einladung selbst, das Studio und der Betreib
 
 **E-Mail bei neuen Anfragen:** `SMTP_SERVER` (zum Beispiel `mxe938.netcup.net`) und `SMTP_PASSWORT` des Postfachs in Vercel eintragen, dann neu deployen. Gesendet wird von und an die E-Mail-Adresse aus `angaben.json`. Prüfen könnt ihr das unter `/anfragen/` mit „Test-E-Mail senden“.
 
+**Anfragen in GentleSuite:** In GentleSuite unter „Organisation → Verwaltung → Schnittstellen“ einen Schlüssel erzeugen, in Vercel als `GENTLESUITE_API_KEY` eintragen und neu deployen. Jede Anfrage wird dort Kunde (Status „Lead“) mit Verkaufschance, ohne E-Mail an das Paar. Hat es einmal nicht geklappt, steht unter `/anfragen/` „An GentleSuite senden“. Prüfen könnt ihr die Verbindung dort mit „GentleSuite testen“.
+
 ## Werbung
 Links mit `?utm_source=google&utm_campaign=name` versehen. Die Herkunft steht dann bei der Anfrage. Es gibt keine Cookies und keine Analysedienste. Wer Google Ads oder Analytics einbaut, braucht vorher eine Einwilligung der Besucher.
 

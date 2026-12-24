@@ -16,13 +16,13 @@
 </head>
 <body>
 <main id="tor" hidden><form class="form" id="login"><h1 style="font-size:36px">Anfragen</h1><label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required><p class="err" id="torErr" role="alert"></p><button class="btn">Anmelden</button></form></main>
-<main id="app" class="seite" hidden><div class="wrap"><h1>Anfragen</h1><p class="lead" id="zahl"></p><p class="tasten"><a class="btn" id="betreiber" target="_blank" rel="noopener">Paar im Studio anlegen</a><button class="btn line" type="button" id="alle"></button><button class="btn line" type="button" id="mailtest">Test-E-Mail senden</button><button class="btn line" type="button" id="raus">Abmelden</button></p><p id="info" role="status"></p><p class="err" id="err" role="alert"></p><ul id="liste" style="margin-top:32px"></ul></div></main>
+<main id="app" class="seite" hidden><div class="wrap"><h1>Anfragen</h1><p class="lead" id="zahl"></p><p class="tasten"><a class="btn" id="betreiber" target="_blank" rel="noopener">Paar im Studio anlegen</a><button class="btn line" type="button" id="alle"></button><button class="btn line" type="button" id="mailtest">Test-E-Mail senden</button><button class="btn line" type="button" id="crmtest">GentleSuite testen</button><button class="btn line" type="button" id="raus">Abmelden</button></p><p id="info" role="status"></p><p class="err" id="err" role="alert"></p><ul id="liste" style="margin-top:32px"></ul></div></main>
 <script src="/angaben.js"></script>
 <script src="../start.js"></script>
 <script>
 {
   const { $, FARBEN, datum, api } = VERKAUF, esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const PAKET = { selbst: "Selbst gestaltet", rundum: "Für euch eingerichtet", eigen: "Ganz eigen" }; let L = [], alle = false;
+  const PAKET = { selbst: "Selbst gestaltet", rundum: "Für euch eingerichtet", eigen: "Ganz eigen" }; let L = [], alle = false, suite = false;
   $("betreiber").href = ANGABEN.betreiber;
   const zeichne = () => {
     const offen = L.filter(x => !x.erledigt), n = L.length - offen.length;
@@ -32,10 +32,10 @@
       const paar = `${x.vorname1} & ${x.vorname2}`, tel = x.telefon.replace(/[^\d+]/g, "").replace(/^(\+|00)/, "").replace(/^0/, "49");
       return `<li data-id="${x.id}" class="${x.erledigt ? "ok" : ""}"><div><h2 style="font-size:28px">${esc(paar)}</h2><p style="margin-top:8px"><span class="neu">${x.erledigt ? "Erledigt" : "Neu"}</span>${[PAKET[x.paket] || "Noch kein Paket", x.feier && `Hochzeit am ${datum(x.feier)}`, FARBEN[x.farbe]?.[0], x.domain && "eigene Webadresse"].filter(Boolean).map(esc).join(" · ")}</p>
 <p class="klein">${[x.email, x.telefon, `eingegangen am ${datum(x.angelegt.slice(0, 10))}`, x.quelle && `über ${x.quelle}`].filter(Boolean).map(esc).join(" · ")}</p>${x.nachricht ? `<p class="text">${esc(x.nachricht)}</p>` : ""}</div>
-<div class="akt"><a class="btn" href="mailto:${encodeURIComponent(x.email).replace("%40", "@")}?subject=${encodeURIComponent("Eure Hochzeitseinladung")}&amp;body=${encodeURIComponent(`Hallo ${paar},\n\n`)}">E-Mail</a>${tel.length > 6 ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${tel}">WhatsApp</a>` : ""}<button class="btn line" type="button" data-a="erledigt">${x.erledigt ? "Wieder öffnen" : "Erledigt"}</button><button class="btn line" type="button" data-a="loeschen">Löschen</button></div></li>`; }).join("");
+<div class="akt"><a class="btn" href="mailto:${encodeURIComponent(x.email).replace("%40", "@")}?subject=${encodeURIComponent("Eure Hochzeitseinladung")}&amp;body=${encodeURIComponent(`Hallo ${paar},\n\n`)}">E-Mail</a>${tel.length > 6 ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${tel}">WhatsApp</a>` : ""}${/^https:\/\//.test(x.crm) ? `<a class="btn line" target="_blank" rel="noopener" href="${esc(x.crm)}">In GentleSuite öffnen</a>` : suite && !x.crm ? `<button class="btn line" type="button" data-a="crm">An GentleSuite senden</button>` : ""}<button class="btn line" type="button" data-a="erledigt">${x.erledigt ? "Wieder öffnen" : "Erledigt"}</button><button class="btn line" type="button" data-a="loeschen">Löschen</button></div></li>`; }).join("");
   };
   const laden = async () => {
-    try { L = (await api("liste")).anfragen; $("tor").hidden = true; $("app").hidden = false; zeichne(); }
+    try { ({ anfragen: L, suite } = await api("liste")); $("tor").hidden = true; $("app").hidden = false; zeichne(); }
     catch (e) { $("app").hidden = true; $("tor").hidden = false; if (e.message !== "Bitte anmelden.") $("torErr").textContent = e.message; }
   };
   $("login").onsubmit = async e => { e.preventDefault(); $("torErr").textContent = ""; try { await api("login", { passwort: $("pw").value }); $("pw").value = ""; await laden(); } catch (x) { $("torErr").textContent = x.message; } };
@@ -44,11 +44,16 @@
     const b = $("mailtest"); b.disabled = true; $("err").textContent = ""; $("info").textContent = "Wird gesendet …";
     try { $("info").textContent = `Test-E-Mail an ${(await api("mailtest", {})).an} gesendet. Schaut auch im Spam-Ordner nach.`; } catch (x) { $("info").textContent = ""; $("err").textContent = x.message; } b.disabled = false;
   };
+  $("crmtest").onclick = async () => {
+    const b = $("crmtest"); b.disabled = true; $("err").textContent = ""; $("info").textContent = "Verbindung wird geprüft …";
+    try { await api("crmtest", {}); $("info").textContent = "GentleSuite ist verbunden. Neue Anfragen landen dort von selbst."; } catch (x) { $("info").textContent = ""; $("err").textContent = x.message; } b.disabled = false;
+  };
   $("alle").onclick = () => { alle = !alle; zeichne(); };
   $("liste").onclick = async e => {
     const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return; const x = L.find(y => y.id === +e.target.closest("li").dataset.id); $("err").textContent = "";
-    if (a === "loeschen" && !confirm(`Anfrage von ${x.vorname1} & ${x.vorname2} endgültig löschen?`)) return;
-    try { await api(a, { id: x.id, an: !x.erledigt }); await laden(); } catch (y) { $("err").textContent = y.message; }
+    if (a === "loeschen" && !confirm(`Anfrage von ${x.vorname1} & ${x.vorname2} endgültig löschen?${x.crm ? " In GentleSuite bleibt der Kunde bestehen, löscht ihn dort extra." : ""}`)) return;
+    e.target.disabled = true;
+    try { await api(a, { id: x.id, an: !x.erledigt }); await laden(); } catch (y) { $("err").textContent = y.message; e.target.disabled = false; }
   };
   laden();
 }
