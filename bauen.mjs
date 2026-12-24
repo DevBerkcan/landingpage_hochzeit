@@ -16,7 +16,7 @@ const impressum = !fertig ? "<p>Die Angaben des Anbieters folgen.</p>" : (N.firm
   `<p>${[N.name, N.strasse, N.ort, "Deutschland"].map(T).join("<br>")}</p><p>E-Mail: <a href="mailto:${T(N.email)}">${T(N.email)}</a>` +
   (N.telefon ? `<br>Telefon: <a href="tel:${T(N.telefon.replace(/[^\d+]/g, ""))}">${T(N.telefon)}</a>` : "") + (N.ustid ? `<br>Umsatzsteuer-ID: ${T(N.ustid)}` : "") + "</p>";
 for (const d of ["", "buchen/", "save-the-date/", "save-the-date/karte/"]) {
-  let s = lies(`dist/${d}index.html`).replaceAll("%BASIS%", basis).replaceAll("%MARKE%", () => T(A.marke)).replaceAll("%IMPRESSUM%", () => impressum);
+  let s = lies(`dist/${d}index.html`).replaceAll("%BASIS%", basis).replaceAll("%MARKE%", () => T(A.marke)).replaceAll("%STEUER%", () => T(A.steuerhinweis)).replaceAll("%IMPRESSUM%", () => impressum);
   if (fertig && !d.includes("karte")) s = s.replace('<meta name="robots" content="noindex">\n', "");
   writeFileSync(`dist/${d}index.html`, s);
 }
